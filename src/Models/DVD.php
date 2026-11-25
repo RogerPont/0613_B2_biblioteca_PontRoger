@@ -9,6 +9,7 @@ use InvalidArgumentException;
 
 class DVD extends Material implements Reservable
 {
+
     use ReservableTrait;
 
     private int $duracio;
@@ -34,18 +35,18 @@ class DVD extends Material implements Reservable
         return $this->duracio;
     }
 
-    public function getDuracioFormatada(): string
-    {
+    public function getDuracioFormatada(): string {
         $hores = intdiv($this->duracio, 60);
         $minuts = $this->duracio % 60;
         return "{$hores}h {$minuts}min";
     }
-
-    public function setDuracio(int $minuts): void
+        public function setDuracio(int $minuts): void
     {
         if ($minuts <= 0) {
             throw new InvalidArgumentException('El número de Duració ha de ser major que 0');
         }
         $this->duracio = $minuts;
     }
+    
 }
+

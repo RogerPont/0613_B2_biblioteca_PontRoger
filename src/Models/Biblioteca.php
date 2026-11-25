@@ -226,16 +226,16 @@ class Biblioteca
         return $reservat;
     }
 
-    public function __call(string $name, array $arguments): mixed
+    public function __call(string $nomMetode, array $arguments): mixed
     {
-        return match ($name) {
+        return match ($nomMetode) {
             'getLlibres' => $this->llistarPerTipus('Llibre'),
             'getRevistes' => $this->llistarPerTipus('Revista'),
             'getDVDs' => $this->llistarPerTipus('DVD'),
             'getMaterials' => $this->materials,
             'getUsuaris' => $this->usuaris,
             'getNom' => $this->nom,
-            default => throw new BadMethodCallException("El mètode {$name}() no existeix a Biblioteca"),
+            default => throw new BadMethodCallException("El mètode {$nomMetode}() no existeix a Biblioteca"),
         };
     }
 

@@ -50,8 +50,8 @@ class Prestec
     public function getDiesPendents(): int
     {
         $dataReferencia = $this->dataRetorn ?? new \DateTime();
-        $diff = $this->dataPrestec->diff($dataReferencia);
-        $diesTranscorreguts = $diff->invert ? 0 : (int) $diff->days;
+        $diferencia = $this->dataPrestec->diff($dataReferencia);
+        $diesTranscorreguts = $diferencia->invert ? 0 : (int) $diferencia->days;
 
         return $this->diesLimitPrestec - $diesTranscorreguts;
     }
