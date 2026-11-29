@@ -6,6 +6,9 @@ Projecte desenvolupat per al mòdul **M0613-B2 - PHP Orientat a Objectes**. Cons
 
 ## Vídeo de Demostració
 
+Pots visualitzar el vídeo de demostració del funcionament de l'aplicació al següent enllaç de YouTube:
+
+- **[Veure vídeo de demostració a YouTube](https://youtu.be/cYQnjug0Nxo)** (`https://youtu.be/cYQnjug0Nxo`)
 
 ---
 

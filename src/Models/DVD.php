@@ -7,9 +7,9 @@ use App\Interfaces\Reservable;
 use App\Traits\ReservableTrait;
 use InvalidArgumentException;
 
+// Classe DVD que hereta de Material, permet reserves i gestiona la duració en minuts
 class DVD extends Material implements Reservable
 {
-
     use ReservableTrait;
 
     private int $duracio;
@@ -20,6 +20,7 @@ class DVD extends Material implements Reservable
         $this->setDuracio($duracio);
     }
 
+    // Els DVDs tenen la tarifa de multa més alta: 1.00 € per dia de retard
     public function calcularMulta(int $diesRetard): float
     {
         return $diesRetard * 1.00;
@@ -35,18 +36,20 @@ class DVD extends Material implements Reservable
         return $this->duracio;
     }
 
-    public function getDuracioFormatada(): string {
+    // Converteix els minuts totals a format d'hores i minuts (ex: 150 -> "2h 30min")
+    public function getDuracioFormatada(): string
+    {
         $hores = intdiv($this->duracio, 60);
         $minuts = $this->duracio % 60;
         return "{$hores}h {$minuts}min";
     }
-        public function setDuracio(int $minuts): void
+
+    // Valida que la duració en minuts sigui major que 0
+    public function setDuracio(int $minuts): void
     {
         if ($minuts <= 0) {
             throw new InvalidArgumentException('El número de Duració ha de ser major que 0');
         }
         $this->duracio = $minuts;
     }
-    
 }
-

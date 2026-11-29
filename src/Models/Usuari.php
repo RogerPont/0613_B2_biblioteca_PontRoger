@@ -6,15 +6,17 @@ namespace App\Models;
 use App\Exceptions\EmailInvalidException;
 use DateTime;
 
+// Classe Usuari per gestionar les dades del lector, els seus préstecs actius i les notificacions
 class Usuari
 {
-    private int $id;
-    private string $nom;
-    private string $email;
-    private array $materialsPrestats = [];
+    private int $id; // Privat per mantenir l'encapsulació i protegir l'identificador
+    private string $nom; // Privat perquè no es pugui modificar directament des de fora
+    private string $email; // Privat per forçar que qualsevol canvi passi per la validació
+    private array $materialsPrestats = []; // Guardem els materials prestats actualment a l'usuari indexats per ID
     private \DateTime $dataRegistre;
-    private array $notificacions = [];
+    private array $notificacions = []; // Avisos temporals que no es guarden quan es serialitza la sessió
 
+    // Valida l'email abans de crear l'usuari i assigna la data de registre actual
     public function __construct(int $id, string $nom, string $email)
     {
         $this->id = $id;
@@ -27,11 +29,13 @@ class Usuari
         }
     }
 
+    // Comprova que el correu tingui un format vàlid amb el filtre natiu de PHP
     private function validarEmail(string $email): bool
     {
         return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
     }
 
+    // Mètode màgic per permetre llegir només les propietats autoritzades amb match
     public function __get(string $propietat): mixed
     {
         return match ($propietat) {
@@ -43,6 +47,7 @@ class Usuari
         };
     }
 
+    // Mètode màgic que només deixa modificar l'email (si és vàlid) i bloqueja la resta amb LogicException
     public function __set(string $propietat, mixed $valor): void
     {
         if ($propietat !== 'email') {
@@ -53,16 +58,20 @@ class Usuari
         }
         $this->email = (string) $valor;
     }
+
+    // Quan es guarda l'objecte a la sessió, serialitza tot menys l'array de notificacions
     public function __sleep(): array
     {
         return ['id', 'nom', 'email', 'materialsPrestats', 'dataRegistre'];
     }
 
+    // Quan es recupera l'objecte de la sessió, torna a deixar les notificacions com a array buit
     public function __wakeup(): void
     {
         $this->notificacions = [];
     }
 
+    // Retorna les dades bàsiques de l'usuari i el total de préstecs que té actius en format text
     public function __toString(): string
     {
         $num = count($this->materialsPrestats);
@@ -94,6 +103,7 @@ class Usuari
         $this->notificacions[] = $missatge;
     }
 
+    // Retorna les notificacions pendents i tot seguit buida l'array perquè no es repeteixin
     public function obtenirNotificacions(): array
     {
         $notis = $this->notificacions;
@@ -101,4 +111,3 @@ class Usuari
         return $notis;
     }
 }
-

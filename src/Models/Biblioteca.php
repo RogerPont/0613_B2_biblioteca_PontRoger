@@ -11,11 +11,12 @@ use App\Interfaces\Reservable;
 use BadMethodCallException;
 use DateTime;
 
+// Classe principal que centralitza la gestió de materials, usuaris, préstecs, reserves i estadístiques
 class Biblioteca
 {
-    private array $materials = [];
-    private array $usuaris = [];
-    private array $prestecs = [];
+    private array $materials = []; // Guardem els materials indexats pel seu ID
+    private array $usuaris = []; // Guardem els usuaris indexats pel seu ID
+    private array $prestecs = []; // Historial amb tots els préstecs (tant actius com retornats)
 
     public function __construct(
         private string $nom
@@ -27,6 +28,7 @@ class Biblioteca
         $this->materials[$material->getId()] = $material;
     }
 
+    // Esborra un material pel seu ID o retorna false si no existeix
     public function eliminarMaterial(int $id): bool
     {
         if (!isset($this->materials[$id])) {
@@ -41,7 +43,7 @@ class Biblioteca
         return $this->materials[$id] ?? null;
     }
 
-
+    // Filtra els materials que continguin el text al títol sense distingir majúscules
     public function cercarPerTitol(string $titol): array
     {
         return array_values(array_filter(
@@ -50,6 +52,7 @@ class Biblioteca
         ));
     }
 
+    // Filtra els materials que continguin el text a l'autor sense distingir majúscules
     public function cercarPerAutor(string $autor): array
     {
         return array_values(array_filter(
@@ -57,7 +60,6 @@ class Biblioteca
             fn(Material $m): bool => stripos($m->getAutor(), $autor) !== false
         ));
     }
-
 
     public function llistarDisponibles(): array
     {
@@ -75,6 +77,7 @@ class Biblioteca
         ));
     }
 
+    // Retorna només els materials que coincideixin amb el tipus indicat (Llibre, Revista o DVD)
     public function llistarPerTipus(string $tipus): array
     {
         return array_values(array_filter(
@@ -91,6 +94,7 @@ class Biblioteca
         ));
     }
 
+    // Comprova amb instanceof quins materials implementen Reservable i tenen una reserva activa
     public function llistarReserves(): array
     {
         return array_values(array_filter(
@@ -107,12 +111,12 @@ class Biblioteca
         ));
     }
 
-
     public function afegirUsuari(Usuari $usuari): void
     {
         $this->usuaris[$usuari->id] = $usuari;
     }
 
+    // Union type: si rep un int cerca directament per ID, i si rep un string cerca pel nom
     public function cercarUsuari(int|string $identificador): ?Usuari
     {
         if (is_int($identificador)) {
@@ -128,7 +132,7 @@ class Biblioteca
         return null;
     }
 
-
+    // Valida que el material i l'usuari existeixin i que estigui disponible abans de crear el préstec
     public function prestarMaterial(int $materialId, int $usuariId, ?DateTime $dataPrestec = null): Prestec
     {
         $material = $this->cercarPerId($materialId);
@@ -152,7 +156,7 @@ class Biblioteca
                     "El material està reservat per l'usuari {$material->getUsuariReserva()}"
                 );
             }
-            // Si el reserva el mateix usuari, es cancel·la la reserva i es presta
+            // Si el tenia reservat el mateix usuari, cancel·lem la reserva i li prestem
             $material->cancelarReserva();
         }
 
@@ -165,6 +169,7 @@ class Biblioteca
         return $prestec;
     }
 
+    // Busca el préstec actiu del material, el tanca, actualitza l'usuari i retorna la multa
     public function retornarMaterial(int $materialId): float
     {
         $material = $this->cercarPerId($materialId);
@@ -195,6 +200,7 @@ class Biblioteca
         return $multa;
     }
 
+    // Reserva un material per a un usuari comprovant abans que implementi Reservable i no estigui ja reservat
     public function reservarMaterial(int $materialId, int $usuariId): bool
     {
         $material = $this->cercarPerId($materialId);
@@ -226,6 +232,7 @@ class Biblioteca
         return $reservat;
     }
 
+    // Mètode màgic que resol getters dinàmics amb match o llança BadMethodCallException si no existeix
     public function __call(string $nomMetode, array $arguments): mixed
     {
         return match ($nomMetode) {
@@ -239,6 +246,7 @@ class Biblioteca
         };
     }
 
+    // Calcula el recompte general del catàleg i suma les multes dels préstecs actius vençuts
     public function obtenirEstadistiques(): array
     {
         $multesPendents = 0.0;

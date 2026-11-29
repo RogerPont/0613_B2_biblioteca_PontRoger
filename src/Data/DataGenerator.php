@@ -10,8 +10,10 @@ use App\Models\Revista;
 use App\Models\Usuari;
 use DateTime;
 
+// Classe que genera les dades inicials de prova per carregar la biblioteca a la sessió
 class DataGenerator
 {
+    // Crea la biblioteca amb els 10 materials, 4 usuaris, 2 préstecs actius (un de vençut) i 1 reserva
     public static function crear(): Biblioteca
     {
         $biblioteca = new Biblioteca('Biblioteca Digital Lacetània');
@@ -44,13 +46,13 @@ class DataGenerator
         $biblioteca->afegirUsuari($usuari4);
 
         // 5. Crear 2 préstecs actius (un d'ells vençut amb data de fa 21 dies -> 7 dies de retard = 3.50 €)
-        $biblioteca->prestarMaterial(1, 1, new DateTime('-21 days')); // Préstec vençut (Llibre #1 a Anna Puig)
-        $biblioteca->prestarMaterial(8, 2, new DateTime('-3 days'));  // Préstec dins de termini (DVD #8 a Marc Soler)
+        $biblioteca->prestarMaterial(1, 1, new DateTime('-21 days'));
+        $biblioteca->prestarMaterial(8, 2, new DateTime('-3 days'));
 
         // 6. Crear 1 reserva activa (Llibre #2 reservat per Laura Vila)
         $biblioteca->reservarMaterial(2, 3);
 
-        // Netegem les notificacions generades durant la càrrega inicial
+        // Netegem les notificacions inicials perquè l'aplicació comenci sense avisos pendents
         $usuari1->obtenirNotificacions();
         $usuari2->obtenirNotificacions();
         $usuari3->obtenirNotificacions();
